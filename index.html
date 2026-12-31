@@ -2,8 +2,14 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Suivi Budget</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Grimoire des comptes</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1d1626">
+  <meta name="apple-mobile-web-app-title" content="Grimoire">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -13,11 +19,46 @@
     .accordion-item.open .accordion-content { display: block; }
     .accordion-item.open .chevron { transform: rotate(180deg); }
     .chevron { transition: transform 0.2s ease; }
+    :root{--nuit:#1d1626;--velin:#efe3c6;--velin2:#e4d4ae;--encre:#33243a;--or:#b8913f;--mousse:#46663d;--vin:#8a2f45}
+    body{font-family:Alegreya,Georgia,serif!important;background:radial-gradient(circle at 50% 0,#4a3358,var(--nuit) 60%) fixed var(--nuit)!important;color:var(--encre)!important;padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}
+    .titre{font:1.7rem 'IM Fell English SC',Georgia,serif;color:var(--velin);text-align:center;padding-top:env(safe-area-inset-top)}
+    .titre small{display:block;color:var(--or);font-size:.8rem}
+    h1,h2,h3,.accordion-item>button span.font-bold:first-child,#reste-a-placer{font-family:'IM Fell English SC',Georgia,serif}
+    h2{color:var(--or)!important;text-transform:none!important;letter-spacing:0!important;font-size:1.25rem!important;text-align:center}
+    .bg-white{background:var(--velin)!important;border:1px solid var(--or)!important;outline:1px solid var(--or);outline-offset:-5px;box-shadow:0 6px 18px #0007!important;border-radius:10px!important}
+    [class*="bg-slate-50"]:not(body),[class*="bg-slate-100"]:not(body){background:var(--velin2)!important}
+    [class*="text-slate-"],[class*="text-indigo-"],[class*="text-blue-"],[class*="text-amber-"],[class*="text-purple-"]{color:var(--encre)!important}
+    [class*="text-emerald-"]{color:var(--mousse)!important}
+    [class*="text-rose-"]{color:var(--vin)!important}
+    [class*="border-slate"],[class*="border-indigo"]{border-color:#b8913f88}
+    input,select{font-size:16px!important;background:#fbf4df!important;color:var(--encre)!important;border:1px solid #b8913f!important;min-width:0}
+    button[class*="bg-emerald-"]{background:var(--mousse)!important;color:#fff!important}
+    button[class*="bg-rose-"]{background:var(--vin)!important;color:#fff!important}
+    button[class*="bg-indigo-"],button[class*="bg-slate-900"],button[class*="bg-slate-700"]{background:#4d3260!important;color:var(--velin)!important;border:1px solid var(--or)}
+    button[class*="bg-blue-50"],button[class*="bg-amber-50"],button[class*="bg-purple-50"]{background:var(--velin2)!important;border:1px dashed var(--or)}
+    div[class*="bg-indigo-500"],span[class*="bg-blue-600"]{background:var(--or)!important}
+    .add-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding-top:.5rem}
+    .add-row input{grid-column:1/-1;width:100%!important}
+    .add-row button{min-height:44px;font-size:1rem}
+    .add-row button:only-of-type{grid-column:1/-1}
+    :focus-visible{outline:2px solid var(--or);outline-offset:2px}
+    .titre{display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1.45rem}
+    .titre svg{width:2.4rem;height:2.4rem;flex:none;fill:none;stroke:var(--or);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+    .titre .miroir{transform:scaleX(-1)}
+    .repeter{flex:none;width:44px;display:grid;place-items:center;border:1px solid var(--or);border-radius:10px}
+    .repeter.actif{background:#4d3260;color:var(--velin)}
+    .entete{text-align:center;padding-top:.75rem}
+    .entete h2{color:#efe3c6!important;font-size:1.5rem!important}
+    .dessin{display:block;margin:0 auto .25rem;width:9rem;fill:none;stroke:#d4ad55;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+    .sauvegarde{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+    .sauvegarde button{min-height:44px;border:1px solid var(--or);border-radius:12px;color:#efe3c6}
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
 
   <div class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+
+    <header class="titre"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 5C15 6 8 12 8 21s8 15 18 14c-7-3-11-8-11-15S19 8 26 5Z"/><path d="M13 15l3 2M11 21h4M13 27l3-2M30 14v8M26 18h8M31 28v4M29 30h4"/></svg><span>Grimoire des comptes</span><svg class="miroir" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 5C15 6 8 12 8 21s8 15 18 14c-7-3-11-8-11-15S19 8 26 5Z"/><path d="M13 15l3 2M11 21h4M13 27l3-2M30 14v8M26 18h8M31 28v4M29 30h4"/></svg></header>
 
     <!-- Barre de navigation par mois -->
     <div class="flex items-center justify-between bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
@@ -37,7 +78,6 @@
           <div class="flex items-center gap-2">
             <span class="font-bold text-indigo-900">Loisirs</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Ce qu'il vous reste à dépenser ce mois-ci</p>
         </div>
         <div class="flex items-center gap-3">
           <div class="text-right">
@@ -53,11 +93,11 @@
           <input id="input-loisirs-budget" type="number" step="0.01" class="w-28 text-right border border-slate-200 rounded-lg px-2 py-1 font-medium" onchange="updateLoisirsBudget(this.value)" />
         </div>
         <div id="list-loisirs" class="space-y-2"></div>
-        <div class="flex gap-2 pt-2">
+        <div class="add-row">
           <input id="new-loisirs-name" type="text" placeholder="Ex: Restaurant, cinéma..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
           <input id="new-loisirs-amount" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-          <button onclick="addEntry('loisirs', 'expense')" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-2 rounded-xl text-sm font-bold">-</button>
-          <button onclick="addEntry('loisirs', 'income')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
+          <button onclick="addEntry('loisirs', 'expense')" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-2 rounded-xl text-sm font-bold">− Dépense</button>
+          <button onclick="addEntry('loisirs', 'income')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-2 rounded-xl text-sm font-bold">+ Ajout</button>
         </div>
       </div>
     </div>
@@ -73,10 +113,10 @@
       </button>
       <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
         <div id="list-revenus" class="space-y-2"></div>
-        <div class="flex gap-2 pt-2">
+        <div class="add-row">
           <input id="new-revenus-name" type="text" placeholder="Ex: Salaire, prime..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
           <input id="new-revenus-amount" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-          <button onclick="addSimpleItem('revenus')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
+          <button onclick="addSimpleItem('revenus')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-sm font-bold">Valider</button>
         </div>
       </div>
     </div>
@@ -92,10 +132,10 @@
       </button>
       <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
         <div id="list-fixes" class="space-y-2"></div>
-        <div class="flex gap-2 pt-2">
+        <div class="add-row">
           <input id="new-fixes-name" type="text" placeholder="Ex: Compte commun, loyer..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
           <input id="new-fixes-amount" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-          <button onclick="addSimpleItem('fixes')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
+          <button onclick="addSimpleItem('fixes')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-sm font-bold">Valider</button>
         </div>
       </div>
     </div>
@@ -123,19 +163,25 @@
 
     <!-- 5. LE RESTE À PLACER -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center justify-between">
-      <span class="font-bold text-slate-800">Le reste à placer</span>
+      <span id="reste-label" class="font-bold text-slate-800">Reste à placer</span>
       <span id="reste-a-placer" class="font-bold text-lg text-emerald-600">0 €</span>
     </div>
 
     <!-- 6. ENVELOPPES VIRTUELLES -->
     <div class="pt-2 space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 px-1">Enveloppes virtuelles</h2>
+      <div class="entete"><svg class="dessin" viewBox="0 0 120 48" aria-hidden="true">
+<path d="M20 8h10M22 8v12L13 36q-2 7 5 8h14q7-1 5-8l-9-16V8M16 32q9-4 18 0"/>
+<path d="M54 4h12M57 4v12a15 15 0 1 0 6 0V4M46 30q7 4 14 0t14 0"/><circle cx="56" cy="37" r="1.5"/><circle cx="64" cy="35" r="2"/>
+<path d="M91 12h14v5H91zM93 17v5q-6 3-6 9v9q0 4 4 4h14q4 0 4-4v-9q0-6-6-9v-5M87 32h22"/></svg><h2>Les fioles</h2></div>
       <div id="envelopes-container" class="space-y-3"></div>
     </div>
 
     <!-- 7. PATRIMOINE : ASSURANCE VIE & SCPI -->
     <div class="pt-2 space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 px-1">Patrimoine</h2>
+      <div class="entete"><svg class="dessin" viewBox="0 0 120 48" aria-hidden="true">
+<path d="M24 16l-5-9q4 3 7 0 3 3 7 0l-5 9M22 16h9M22 16Q8 27 10 38q2 6 16 6t16-6q2-11-11-22M26 26v11M22 29h8"/>
+<path d="M66 20l-4-8q3 2 6 0 3 2 6 0l-4 8M64 20h9M64 20Q52 30 54 38q2 6 14 6t14-6q2-8-9-18"/>
+<ellipse cx="100" cy="42" rx="11" ry="3"/><ellipse cx="100" cy="36" rx="11" ry="3"/><ellipse cx="100" cy="30" rx="11" ry="3"/><circle cx="103" cy="15" r="7"/><path d="M103 12v6"/></svg><h2>Le Matrimoine</h2></div>
 
       <!-- Assurance Vie -->
       <div id="card-av" class="accordion-item bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -147,25 +193,13 @@
           </div>
         </button>
         <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Solde initial (€)</label>
-              <input id="av-initial" type="number" step="0.01" class="w-full border border-slate-200 rounded-lg px-2 py-1.5" onchange="updateAssetConfig('av', 'initial', this.value)" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Mensualité (€)</label>
-              <input id="av-monthly" type="number" step="0.01" class="w-full border border-slate-200 rounded-lg px-2 py-1.5" onchange="updateAssetConfig('av', 'monthly', this.value)" />
-            </div>
-          </div>
-          <button onclick="addAssetMonthly('av')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-sm py-2 rounded-xl">
-            + Verser la mensualité
-          </button>
+          <div id="av-depart"></div>
           <div id="list-av" class="space-y-2"></div>
-          <div class="flex gap-2 pt-1">
+          <div class="add-row">
             <input id="new-av-name" type="text" placeholder="Libellé..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
             <input id="new-av-amount" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-            <button onclick="addAssetEntry('av', 'expense')" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-sm font-bold">-</button>
-            <button onclick="addAssetEntry('av', 'income')" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
+            <button onclick="addAssetEntry('av', 'expense')" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-sm font-bold">− Dépense</button>
+            <button onclick="addAssetEntry('av', 'income')" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-sm font-bold">+ Ajout</button>
           </div>
         </div>
       </div>
@@ -180,28 +214,16 @@
           </div>
         </button>
         <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Solde initial (€)</label>
-              <input id="scpi-initial" type="number" step="0.01" class="w-full border border-slate-200 rounded-lg px-2 py-1.5" onchange="updateAssetConfig('scpi', 'initial', this.value)" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-500 mb-1">Mensualité réinvestie (€)</label>
-              <input id="scpi-monthly" type="number" step="0.01" class="w-full border border-slate-200 rounded-lg px-2 py-1.5" onchange="updateAssetConfig('scpi', 'monthly', this.value)" />
-            </div>
-          </div>
-          <button onclick="addAssetMonthly('scpi')" class="w-full bg-purple-50 hover:bg-purple-100 text-purple-800 font-semibold text-sm py-2 rounded-xl">
-            + Verser la mensualité
-          </button>
+          <div id="scpi-depart"></div>
           <div class="h-44 w-full pt-2">
             <canvas id="scpiChart"></canvas>
           </div>
           <div id="list-scpi" class="space-y-2"></div>
-          <div class="flex gap-2 pt-1">
+          <div class="add-row">
             <input id="new-scpi-name" type="text" placeholder="Revenu / réinvestissement..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
             <input id="new-scpi-amount" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-            <button onclick="addAssetEntry('scpi', 'expense')" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-sm font-bold">-</button>
-            <button onclick="addAssetEntry('scpi', 'income')" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
+            <button onclick="addAssetEntry('scpi', 'expense')" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-sm font-bold">− Dépense</button>
+            <button onclick="addAssetEntry('scpi', 'income')" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-sm font-bold">+ Ajout</button>
           </div>
         </div>
       </div>
@@ -210,11 +232,17 @@
     <!-- CLÔTURE DE FIN DE MOIS -->
     <div class="pt-4">
       <button onclick="openCloseMonthModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-2xl shadow-sm flex items-center justify-center gap-2">
-        <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        <i data-lucide="moon-star" class="w-5 h-5"></i>
         Clôturer le mois
       </button>
     </div>
 
+  </div>
+
+  <div class="max-w-2xl mx-auto px-4 pt-4 sauvegarde">
+    <button onclick="exporter()">Exporter mes données</button>
+    <button onclick="document.getElementById('fichier').click()">Importer</button>
+    <input id="fichier" type="file" accept=".json,application/json" hidden onchange="importer(this)" />
   </div>
 
   <!-- MODALE ÉDITION -->
@@ -258,29 +286,39 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'budget_app_v2';
+    const STORAGE_KEY = 'budget_grimoire_v1';
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
     const defaultData = {
       currentYear: 2026,
       currentMonth: 11, // Décembre
-      loisirsBudget: 400,
+      loisirsBudget: 0,
       loisirs: [],
-      revenus: [{ id: 1, name: 'Salaire', amount: 2500 }],
-      fixes: [{ id: 2, name: 'Compte commun', amount: 1100 }],
+      revenus: [],
+      fixes: [],
       livretPaid: {},
       envelopes: [
-        { id: 'maison', name: 'Maison', note: 'Taxe foncière, entretien...', initial: 500, target: 1500, monthly: 200, entries: [] },
-        { id: 'sante', name: 'Santé', note: 'Remboursements, soins...', initial: 1000, target: 1500, monthly: 100, entries: [] },
-        { id: 'envies', name: 'Envies', note: 'Achats plaisir...', initial: 200, target: 800, monthly: 100, entries: [] },
-        { id: 'transport', name: 'Transport', note: 'Assurance auto, révision...', initial: 400, target: 1200, monthly: 150, entries: [] },
-        { id: 'voyage', name: 'Voyage', note: 'Vacances...', initial: 600, target: 2000, monthly: 200, entries: [] }
+        { id: 'maison', name: 'Le Foyer', note: 'Taxe foncière, entretien...', initial: 0, target: 0, monthly: 0, entries: [] },
+        { id: 'sante', name: 'Les Remèdes', note: 'Remboursements, soins...', initial: 0, target: 0, monthly: 0, entries: [] },
+        { id: 'envies', name: 'Les Désirs', note: 'Achats plaisir...', initial: 0, target: 0, monthly: 0, entries: [] },
+        { id: 'transport', name: 'Le Balai', note: 'Assurance auto, révision...', initial: 0, target: 0, monthly: 0, entries: [] },
+        { id: 'voyage', name: 'Les Escapades', note: 'Vacances...', initial: 0, target: 0, monthly: 0, entries: [] }
       ],
-      av: { initial: 3000, monthly: 150, entries: [] },
-      scpi: { initial: 5000, monthly: 100, entries: [] }
+      av: { initial: 0, monthly: 0, entries: [] },
+      scpi: { initial: 0, monthly: 0, entries: [] }
     };
 
     let state = loadState();
+    const cle = (d = 0) => { const x = new Date(state.currentYear, state.currentMonth + d, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+    const fioles = () => [...state.envelopes, { ...state.av, id: 'av', name: 'Assurance Vie' }, { ...state.scpi, id: 'scpi', name: 'SCPI' }];
+    const obj = k => state[k === 'av' || k === 'scpi' ? k : ''] || state.envelopes.find(e => e.id === k);
+    const solde = o => o.initial + o.entries.filter(x => x.m <= cle()).reduce((a, b) => a + b.amount, 0);
+    const duMois = l => l.filter(x => x.m === cle());
+    const noms = { 'Maison': 'Le Foyer', 'Santé': 'Les Remèdes', 'Envies': 'Les Désirs', 'Transport': 'Le Balai', 'Voyage': 'Les Escapades' };
+    state.envelopes.forEach(e => e.name = noms[e.name] || e.name);
+    [...state.envelopes, state.av, state.scpi].forEach(o => { o.initialSet ??= !!o.initial; o.entries.forEach(x => x.m ||= cle()); });
+    state.loisirs.forEach(x => x.m ||= cle());
+    state.closed ||= {};
     let editContext = null;
     let scpiChartInstance = null;
 
@@ -326,7 +364,7 @@
       const name = nameEl.value.trim() || (sign === 'income' ? 'Ajout' : 'Dépense');
       const amount = Math.abs(parseFloat(amtEl.value) || 0);
       if (!amount) return;
-      state[type].push({ id: Date.now(), name, amount: sign === 'income' ? amount : -amount });
+      state[type].push({ id: Date.now(), m: cle(), name, amount: sign === 'income' ? amount : -amount });
       nameEl.value = '';
       amtEl.value = '';
       saveState();
@@ -339,42 +377,38 @@
       const name = nameEl.value.trim() || 'Entrée';
       const amount = Math.abs(parseFloat(amtEl.value) || 0);
       if (!amount) return;
-      state[group].push({ id: Date.now(), name, amount });
+      state[group].push({ id: Date.now(), m: cle(), name, amount });
       nameEl.value = '';
       amtEl.value = '';
       saveState();
       render();
     }
 
-    function toggleLivretItem(id) {
-      state.livretPaid[id] = !state.livretPaid[id];
-      saveState();
-      render();
+    function toggleLivretItem(id, due) {
+      const k = `${cle()}:${id}`;
+      state.livretPaid[k] = state.livretPaid[k] >= due ? 0 : due;
+      saveState(); render();
     }
 
     function markAllLivretPaid() {
-      state.envelopes.forEach(e => state.livretPaid[e.id] = true);
-      state.livretPaid['av'] = true;
-      state.livretPaid['scpi'] = true;
-      saveState();
-      render();
+      fioles().forEach(o => state.livretPaid[`${cle()}:${o.id}`] = aVerser(o));
+      saveState(); render();
     }
 
-    function updateEnvelopeField(id, field, val) {
-      const env = state.envelopes.find(e => e.id === id);
-      if (!env) return;
-      env[field] = field === 'note' ? val : (parseFloat(val) || 0);
-      saveState();
-      render();
+    const aVerser = o => duMois(o.entries).filter(x => x.amount > 0).reduce((a, b) => a + b.amount, 0);
+
+    function setInitial(k, val) {
+      if (val === '') return;
+      const o = obj(k);
+      o.initial = parseFloat(val) || 0;
+      o.initialSet = true;
+      saveState(); render();
     }
 
-    function addEnvelopeMonthly(id) {
-      const env = state.envelopes.find(e => e.id === id);
-      if (!env || !env.monthly) return;
-      env.entries.push({ id: Date.now(), name: 'Mensualité', amount: env.monthly });
-      state.livretPaid[id] = true;
-      saveState();
-      render();
+    function toggleRepeat(k, id) {
+      const x = obj(k).entries.find(e => e.id === id);
+      x.repeat = !x.repeat;
+      saveState(); render();
     }
 
     function addEnvelopeEntry(id, sign) {
@@ -384,24 +418,9 @@
       const amount = Math.abs(parseFloat(amtEl.value) || 0);
       if (!amount) return;
       const env = state.envelopes.find(e => e.id === id);
-      env.entries.push({ id: Date.now(), name, amount: sign === 'income' ? amount : -amount });
+      env.entries.push({ id: Date.now(), m: cle(), name, amount: sign === 'income' ? amount : -amount });
       nameEl.value = '';
       amtEl.value = '';
-      saveState();
-      render();
-    }
-
-    function updateAssetConfig(key, field, val) {
-      state[key][field] = parseFloat(val) || 0;
-      saveState();
-      render();
-    }
-
-    function addAssetMonthly(key) {
-      const monthly = state[key].monthly || 0;
-      if (!monthly) return;
-      state[key].entries.push({ id: Date.now(), name: 'Mensualité', amount: monthly });
-      state.livretPaid[key] = true;
       saveState();
       render();
     }
@@ -412,7 +431,7 @@
       const name = nameEl.value.trim() || (sign === 'income' ? 'Ajout' : 'Retrait');
       const amount = Math.abs(parseFloat(amtEl.value) || 0);
       if (!amount) return;
-      state[key].entries.push({ id: Date.now(), name, amount: sign === 'income' ? amount : -amount });
+      state[key].entries.push({ id: Date.now(), m: cle(), name, amount: sign === 'income' ? amount : -amount });
       nameEl.value = '';
       amtEl.value = '';
       saveState();
@@ -425,6 +444,7 @@
       if (ctx.type === 'simple') item = state[ctx.group].find(x => x.id === ctx.id);
       if (ctx.type === 'env') item = state.envelopes.find(e => e.id === ctx.envId).entries.find(x => x.id === ctx.id);
       if (ctx.type === 'asset') item = state[ctx.key].entries.find(x => x.id === ctx.id);
+      if (ctx.type === 'depart') item = { name: 'Solde de départ', amount: obj(ctx.k).initial };
       if (!item) return;
       document.getElementById('edit-name').value = item.name;
       document.getElementById('edit-amount').value = item.amount;
@@ -444,6 +464,7 @@
       if (editContext.type === 'simple') item = state[editContext.group].find(x => x.id === editContext.id);
       if (editContext.type === 'env') item = state.envelopes.find(e => e.id === editContext.envId).entries.find(x => x.id === editContext.id);
       if (editContext.type === 'asset') item = state[editContext.key].entries.find(x => x.id === editContext.id);
+      if (editContext.type === 'depart') obj(editContext.k).initial = amount;
       if (item) { item.name = name || item.name; item.amount = amount; }
       saveState();
       closeEditModal();
@@ -452,6 +473,7 @@
 
     function deleteEditedItem() {
       if (!editContext) return;
+      if (editContext.type === 'depart') Object.assign(obj(editContext.k), { initial: 0, initialSet: false });
       if (editContext.type === 'simple') state[editContext.group] = state[editContext.group].filter(x => x.id !== editContext.id);
       if (editContext.type === 'env') {
         const env = state.envelopes.find(e => e.id === editContext.envId);
@@ -464,7 +486,7 @@
     }
 
     function getLoisirsRemaining() {
-      const sum = state.loisirs.reduce((a, b) => a + b.amount, 0);
+      const sum = duMois(state.loisirs).reduce((a, b) => a + b.amount, 0);
       return state.loisirsBudget + sum;
     }
 
@@ -480,16 +502,61 @@
     }
 
     function confirmCloseMonth() {
-      const rem = getLoisirsRemaining();
-      if (rem > 0) {
-        const targetId = document.getElementById('close-month-target').value;
-        const env = state.envelopes.find(e => e.id === targetId);
-        if (env) env.entries.push({ id: Date.now(), name: `Surplus Loisirs (${MONTHS[state.currentMonth]})`, amount: rem });
-      }
-      state.loisirs = [];
-      state.livretPaid = {};
+      const rem = getLoisirsRemaining(), now = cle(), next = cle(1);
+      const env = state.envelopes.find(e => e.id === document.getElementById('close-month-target').value);
+      if (rem > 0 && env && !state.closed[now]) env.entries.push({ id: Date.now(), m: next, surplus: true, name: `Surplus Loisirs (${MONTHS[state.currentMonth]})`, amount: rem });
+      [...state.envelopes, state.av, state.scpi].forEach(o => {
+        o.entries.filter(x => x.m === now && x.repeat).forEach((x, i) => {
+          x.serie ||= x.id;
+          if (!o.entries.some(y => y.m === next && y.serie === x.serie)) o.entries.push({ ...x, id: Date.now() + Math.random(), m: next });
+        });
+      });
+      state.closed[now] = true;
       changeMonth(1);
       document.getElementById('closeMonthModal').classList.add('hidden');
+    }
+
+    function blocFiole(k, type) {
+      const o = obj(k);
+      const depart = o.initialSet
+        ? `<button onclick="openEditModal({type:'depart',k:'${k}'})" class="w-full text-left text-sm px-3 py-1">Solde de départ : ${fmt(o.initial)} ✎</button>`
+        : `<label class="block text-sm">Solde de départ (une seule fois)<input type="number" step="0.01" placeholder="€" class="w-full rounded-lg px-2 py-1 mt-1" onchange="setInitial('${k}', this.value)" /></label>`;
+      const lignes = duMois(o.entries).map(x => {
+        const ctx = type === 'env' ? { type, envId: k, id: x.id } : { type, key: k, id: x.id };
+        return `<div class="flex gap-2 items-stretch"><div class="flex-1 min-w-0">${renderRow(x, ctx)}</div>
+          <button onclick="toggleRepeat('${k}', ${x.id})" class="repeter ${x.repeat ? 'actif' : ''}" aria-pressed="${!!x.repeat}" aria-label="Reporter chaque mois" title="Reporter chaque mois"><i data-lucide="repeat" class="w-4 h-4"></i></button></div>`;
+      }).join('');
+      return { depart, lignes };
+    }
+
+    async function exporter() {
+      const nom = `grimoire-${new Date().toLocaleDateString('sv-SE')}.json`;
+      const file = new File([JSON.stringify(state, null, 2)], nom, { type: 'application/json' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = nom;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    async function importer(input) {
+      const file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        const d = JSON.parse(await file.text());
+        const listes = [d.loisirs, d.revenus, d.fixes, d.envelopes, d.av?.entries, d.scpi?.entries];
+        if (!listes.every(Array.isArray) || !d.envelopes.every(e => Array.isArray(e.entries))) throw new Error('format');
+        if (!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+        location.reload();
+      } catch (e) {
+        alert("Import impossible : ce fichier n'est pas une sauvegarde du grimoire.");
+      }
     }
 
     function renderRow(item, ctx, colorize = true) {
@@ -504,11 +571,12 @@
     }
 
     function renderChart() {
+      if (!window.Chart) return;
       const ctx = document.getElementById('scpiChart').getContext('2d');
       let running = state.scpi.initial;
       const labels = ['Initial'];
       const data = [running];
-      state.scpi.entries.forEach(e => {
+      state.scpi.entries.filter(e => e.m <= cle()).sort((a, b) => a.m.localeCompare(b.m)).forEach(e => {
         running += e.amount;
         labels.push(e.name);
         data.push(running);
@@ -521,8 +589,8 @@
           datasets: [{
             label: 'Valeur SCPI (€)',
             data,
-            borderColor: '#9333ea',
-            backgroundColor: 'rgba(147, 51, 234, 0.1)',
+            borderColor: '#6b4280',
+            backgroundColor: 'rgba(184, 145, 63, 0.25)',
             fill: true,
             tension: 0.3
           }]
@@ -541,12 +609,12 @@
 
       // 1. Loisirs
       const loisirsRem = getLoisirsRemaining();
-      const loisirsSpent = state.loisirs.filter(x => x.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
+      const loisirsSpent = duMois(state.loisirs).filter(x => x.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
       document.getElementById('input-loisirs-budget').value = state.loisirsBudget;
       document.getElementById('loisirs-remaining').textContent = fmt(loisirsRem);
       document.getElementById('loisirs-remaining').className = `font-bold text-lg ${loisirsRem >= 0 ? 'text-indigo-600' : 'text-rose-600'}`;
       document.getElementById('loisirs-summary').textContent = `${fmt(loisirsSpent)} / ${fmt(state.loisirsBudget)}`;
-      document.getElementById('list-loisirs').innerHTML = state.loisirs.map(x => renderRow(x, { type: 'simple', group: 'loisirs', id: x.id })).join('');
+      document.getElementById('list-loisirs').innerHTML = duMois(state.loisirs).map(x => renderRow(x, { type: 'simple', group: 'loisirs', id: x.id })).join('');
 
       // 2. Revenus
       const revTotal = state.revenus.reduce((a, b) => a + b.amount, 0);
@@ -558,97 +626,59 @@
       document.getElementById('fixes-total').textContent = fmt(fixTotal);
       document.getElementById('list-fixes').innerHTML = state.fixes.map(x => renderRow(x, { type: 'simple', group: 'fixes', id: x.id }, false)).join('');
 
-      // 4. À verser sur le livret
-      const livretItems = [
-        ...state.envelopes.map(e => ({ id: e.id, name: e.name, amount: e.monthly })),
-        { id: 'av', name: 'Assurance Vie', amount: state.av.monthly },
-        { id: 'scpi', name: 'SCPI', amount: state.scpi.monthly }
-      ];
-      const livretPlanned = livretItems.reduce((a, b) => a + (b.amount || 0), 0);
-      const livretDone = livretItems.filter(i => state.livretPaid[i.id]).reduce((a, b) => a + (b.amount || 0), 0);
-      document.getElementById('livret-progress').textContent = `${fmt(livretDone)} / ${fmt(livretPlanned)}`;
-      document.getElementById('list-livret').innerHTML = livretItems.map(i => `
-        <button onclick="toggleLivretItem('${i.id}')" class="w-full flex items-center justify-between text-sm rounded-xl px-3 py-2 border ${state.livretPaid[i.id] ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-slate-50 border-transparent text-slate-700'}">
-          <span class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full border flex items-center justify-center ${state.livretPaid[i.id] ? 'bg-blue-600 border-blue-600 text-white text-[10px]' : 'border-slate-300'}">${state.livretPaid[i.id] ? '✓' : ''}</span>
-            ${i.name}
-          </span>
-          <span class="font-semibold">${fmt(i.amount)}</span>
-        </button>`).join('');
+      // 4. À verser sur le livret : les + du mois
+      const items = fioles().map(o => ({ id: o.id, name: o.name, due: aVerser(o), budget: duMois(o.entries).filter(x => x.amount > 0 && !x.surplus).reduce((a, b) => a + b.amount, 0) })).filter(i => i.due > 0);
+      const prevu = items.reduce((a, i) => a + i.due, 0);
+      const fait = items.reduce((a, i) => a + Math.min(i.due, state.livretPaid[`${cle()}:${i.id}`] || 0), 0);
+      document.getElementById('livret-progress').textContent = `${fmt(fait)} / ${fmt(prevu)}`;
+      document.getElementById('list-livret').innerHTML = items.map(i => {
+        const ok = state.livretPaid[`${cle()}:${i.id}`] >= i.due;
+        return `<button onclick="toggleLivretItem('${i.id}', ${i.due})" class="w-full flex justify-between text-sm rounded-xl px-3 py-2 bg-slate-50"><span>${ok ? '☑' : '☐'} ${i.name}</span><span class="font-semibold">${fmt(i.due)}</span></button>`;
+      }).join('');
 
-      // 5. Reste à placer
-      const reste = revTotal - fixTotal - state.loisirsBudget - livretPlanned;
+      // 5. Zéro euro : chaque euro a sa place
+      const reste = revTotal - fixTotal - state.loisirsBudget - items.reduce((a, i) => a + i.budget, 0);
+      const zero = Math.abs(reste) < 0.005;
+      document.getElementById('reste-label').textContent = zero ? 'Chaque euro a sa place' : reste > 0 ? 'Reste à placer' : 'Placé en trop';
       const resteEl = document.getElementById('reste-a-placer');
-      resteEl.textContent = fmt(reste);
-      resteEl.className = `font-bold text-lg ${Math.abs(reste) < 0.01 ? 'text-emerald-600' : (reste > 0 ? 'text-amber-600' : 'text-rose-600')}`;
+      resteEl.textContent = fmt(Math.abs(reste));
+      resteEl.className = `font-bold text-lg ${zero ? 'text-emerald-600' : reste > 0 ? 'text-amber-600' : 'text-rose-600'}`;
 
       // 6. Enveloppes
+      const ouvertes = [...document.querySelectorAll('#envelopes-container .open')].map(x => x.id);
       document.getElementById('envelopes-container').innerHTML = state.envelopes.map(e => {
-        const balance = e.initial + e.entries.reduce((a, b) => a + b.amount, 0);
-        const pct = e.target > 0 ? Math.min(100, Math.max(0, (balance / e.target) * 100)) : 0;
-        const cardId = `card-env-${e.id}`;
-        return `
-          <div id="${cardId}" class="accordion-item bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <button onclick="toggleAccordion('${cardId}')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50/70">
-              <div class="w-full pr-4">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-slate-800">${e.name}</span>
-                  <span class="font-bold text-slate-800">${fmt(balance)} <span class="text-xs font-normal text-slate-400">/ ${fmt(e.target)}</span></span>
-                </div>
-                <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
-                  <div class="bg-indigo-500 h-2 rounded-full" style="width:${pct}%"></div>
-                </div>
-              </div>
-              <i data-lucide="chevron-down" class="chevron w-5 h-5 text-slate-400 shrink-0"></i>
-            </button>
-            <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
-              <div>
-                <label class="block text-xs text-slate-500 mb-1">À quoi sert l'enveloppe</label>
-                <input type="text" value="${e.note || ''}" placeholder="Ex: Taxe foncière, assurance..." class="w-full text-sm border border-slate-200 rounded-lg px-2.5 py-1.5" onchange="updateEnvelopeField('${e.id}', 'note', this.value)" />
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-sm">
-                <div>
-                  <label class="block text-xs text-slate-500 mb-1">Solde initial</label>
-                  <input type="number" step="0.01" value="${e.initial}" class="w-full border border-slate-200 rounded-lg px-2 py-1" onchange="updateEnvelopeField('${e.id}', 'initial', this.value)" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-500 mb-1">Mensualité</label>
-                  <input type="number" step="0.01" value="${e.monthly}" class="w-full border border-slate-200 rounded-lg px-2 py-1" onchange="updateEnvelopeField('${e.id}', 'monthly', this.value)" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-500 mb-1">Objectif cible</label>
-                  <input type="number" step="0.01" value="${e.target}" class="w-full border border-slate-200 rounded-lg px-2 py-1" onchange="updateEnvelopeField('${e.id}', 'target', this.value)" />
-                </div>
-              </div>
-              <button onclick="addEnvelopeMonthly('${e.id}')" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm py-2 rounded-xl">
-                + Verser la mensualité (${fmt(e.monthly)})
-              </button>
-              <div class="space-y-2">
-                ${e.entries.map(x => renderRow(x, { type: 'env', envId: e.id, id: x.id })).join('')}
-              </div>
-              <div class="flex gap-2 pt-1">
-                <input id="new-env-name-${e.id}" type="text" placeholder="Opération..." class="flex-1 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-                <input id="new-env-amt-${e.id}" type="number" step="0.01" placeholder="€" class="w-24 text-sm border border-slate-200 rounded-xl px-3 py-2" />
-                <button onclick="addEnvelopeEntry('${e.id}', 'expense')" class="bg-rose-500 text-white px-3 py-2 rounded-xl text-sm font-bold">-</button>
-                <button onclick="addEnvelopeEntry('${e.id}', 'income')" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-sm font-bold">+</button>
-              </div>
+        const f = blocFiole(e.id, 'env'), cardId = `card-env-${e.id}`;
+        return `<div id="${cardId}" class="accordion-item bg-white overflow-hidden">
+          <button onclick="toggleAccordion('${cardId}')" class="w-full p-4 flex items-center justify-between text-left">
+            <span class="font-bold text-slate-800">${e.name}</span>
+            <span class="flex items-center gap-3 font-bold">${fmt(solde(e))}<i data-lucide="chevron-down" class="chevron w-5 h-5"></i></span>
+          </button>
+          <div class="accordion-content border-t border-slate-100 p-4 space-y-3">
+            ${f.depart}<div class="space-y-2">${f.lignes}</div>
+            <div class="add-row">
+              <input id="new-env-name-${e.id}" type="text" placeholder="Ex : taxe foncière, assurance..." class="rounded-xl px-3 py-2" />
+              <input id="new-env-amt-${e.id}" type="number" step="0.01" placeholder="€" class="rounded-xl px-3 py-2" />
+              <button onclick="addEnvelopeEntry('${e.id}', 'expense')" class="bg-rose-500 text-white rounded-xl font-bold">− Dépense</button>
+              <button onclick="addEnvelopeEntry('${e.id}', 'income')" class="bg-emerald-500 text-white rounded-xl font-bold">+ Ajout</button>
             </div>
-          </div>`;
+          </div></div>`;
       }).join('');
+      ouvertes.forEach(id => document.getElementById(id)?.classList.add('open'));
 
       // 7. Assurance Vie & SCPI
       ['av', 'scpi'].forEach(key => {
-        const total = state[key].initial + state[key].entries.reduce((a, b) => a + b.amount, 0);
-        document.getElementById(`${key}-total`).textContent = fmt(total);
-        document.getElementById(`${key}-initial`).value = state[key].initial;
-        document.getElementById(`${key}-monthly`).value = state[key].monthly;
-        document.getElementById(`list-${key}`).innerHTML = state[key].entries.map(x => renderRow(x, { type: 'asset', key, id: x.id })).join('');
+        const f = blocFiole(key, 'asset');
+        document.getElementById(`${key}-total`).textContent = fmt(solde(state[key]));
+        document.getElementById(`${key}-depart`).innerHTML = f.depart;
+        document.getElementById(`list-${key}`).innerHTML = f.lignes;
       });
 
       renderChart();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
+    document.addEventListener('focusin', e => { if (e.target.type === 'number' && e.target.value === '0') e.target.value = ''; });
+    document.addEventListener('focusout', e => { if (e.target.type === 'number' && e.target.value === '' && !e.target.placeholder) e.target.value = '0'; });
     render();
   </script>
 </body>
