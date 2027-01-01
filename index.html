@@ -61,6 +61,8 @@
     .add-row button{font-weight:400!important;font-size:1.1rem}
     .add-row button[onclick*="'expense'"]{background:#4d3260!important;color:#efe3c6!important;border:1px solid var(--or)}
     .add-row button[onclick*="'income'"],.add-row button[onclick="addSimpleItem('revenus')"]{background:#c99a2e!important;color:#2a1c10!important;border:1px solid #8a6a1f}
+    html,body{scrollbar-width:none}
+    ::-webkit-scrollbar{display:none}
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
@@ -333,6 +335,12 @@
     [...state.envelopes, state.av, state.scpi].forEach(o => { o.initialSet ??= !!o.initial; o.entries.forEach(x => x.m ||= cle()); });
     state.loisirs.forEach(x => x.m ||= cle());
     state.closed ||= {};
+    // chaque mois a ses propres revenus et sa propre bourse
+    const moisReel = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)(new Date());
+    state.budgets ||= state.loisirsBudget ? { [moisReel]: state.loisirsBudget } : {};
+    delete state.loisirsBudget;
+    state.revenus.forEach(x => x.m ||= moisReel);
+    const budget = () => state.budgets[cle()] || 0;
     state.fixes.forEach(x => { if (!x.m) { x.m = cle(); x.repeat = true; } });
     let editContext = null;
     let scpiChartInstance = null;
@@ -368,7 +376,7 @@
     }
 
     function updateLoisirsBudget(val) {
-      state.loisirsBudget = parseFloat(val) || 0;
+      state.budgets[cle()] = parseFloat(val) || 0;
       saveState();
       render();
     }
@@ -427,6 +435,12 @@
 
     function toggleRepeat(k, id) {
       const x = obj(k).entries.find(e => e.id === id);
+      x.repeat = !x.repeat;
+      saveState(); render();
+    }
+
+    function toggleRepeatRecolte(id) {
+      const x = state.revenus.find(e => e.id === id);
       x.repeat = !x.repeat;
       saveState(); render();
     }
@@ -515,7 +529,7 @@
 
     function getLoisirsRemaining() {
       const sum = duMois(state.loisirs).reduce((a, b) => a + b.amount, 0);
-      return state.loisirsBudget - totalPactes() + sum;
+      return budget() - totalPactes() + sum;
     }
 
     function openCloseMonthModal() {
@@ -533,7 +547,7 @@
       const rem = getLoisirsRemaining(), now = cle(), next = cle(1);
       const env = state.envelopes.find(e => e.id === document.getElementById('close-month-target').value);
       if (rem > 0 && env && !state.closed[now]) env.entries.push({ id: Date.now(), m: next, surplus: true, name: `Surplus de la Bourse (${MONTHS[state.currentMonth]})`, amount: rem });
-      [...state.envelopes, state.av, state.scpi, { entries: state.fixes }].forEach(o => {
+      [...state.envelopes, state.av, state.scpi, { entries: state.fixes }, { entries: state.revenus }].forEach(o => {
         o.entries.filter(x => x.m === now && x.repeat).forEach((x, i) => {
           x.serie ||= x.id;
           if (!o.entries.some(y => y.m === next && y.serie === x.serie)) o.entries.push({ ...x, id: Date.now() + Math.random(), m: next });
@@ -639,16 +653,17 @@
       // 1. Loisirs
       const loisirsRem = getLoisirsRemaining();
       const loisirsSpent = duMois(state.loisirs).filter(x => x.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
-      document.getElementById('input-loisirs-budget').value = state.loisirsBudget;
+      document.getElementById('input-loisirs-budget').value = budget();
       document.getElementById('loisirs-remaining').textContent = fmt(loisirsRem);
       document.getElementById('loisirs-remaining').className = `font-bold text-lg ${loisirsRem >= 0 ? 'text-indigo-600' : 'text-rose-600'}`;
-      document.getElementById('loisirs-summary').textContent = `${fmt(loisirsSpent)} / ${fmt(state.loisirsBudget - totalPactes())}`;
+      document.getElementById('loisirs-summary').textContent = `${fmt(loisirsSpent)} / ${fmt(budget() - totalPactes())}`;
       document.getElementById('list-loisirs').innerHTML = duMois(state.loisirs).map(x => renderRow(x, { type: 'simple', group: 'loisirs', id: x.id })).join('');
 
       // 2. Revenus
-      const revTotal = state.revenus.reduce((a, b) => a + b.amount, 0);
+      const revTotal = duMois(state.revenus).reduce((a, b) => a + b.amount, 0);
       document.getElementById('revenus-total').textContent = fmt(revTotal);
-      document.getElementById('list-revenus').innerHTML = state.revenus.map(x => renderRow(x, { type: 'simple', group: 'revenus', id: x.id }, false)).join('');
+      document.getElementById('list-revenus').innerHTML = duMois(state.revenus).map(x => `<div class="flex gap-2 items-stretch"><div class="flex-1 min-w-0">${renderRow(x, { type: 'simple', group: 'revenus', id: x.id }, false)}</div>
+        <button onclick="toggleRepeatRecolte(${x.id})" class="repeter ${x.repeat ? 'actif' : ''}" aria-pressed="${!!x.repeat}" aria-label="Reporter chaque mois"><i data-lucide="repeat" class="w-4 h-4"></i></button></div>`).join('');
 
       // 3. Charges fixes du mois, avec report
       document.getElementById('fixes-total').textContent = fmt(totalPactes());
@@ -669,7 +684,7 @@
       }).join('');
 
       // 5. Zéro euro : chaque euro a sa place
-      const reste = revTotal - state.loisirsBudget - items.reduce((a, i) => a + i.budget, 0);
+      const reste = revTotal - budget() - items.reduce((a, i) => a + i.budget, 0);
       const zero = Math.abs(reste) < 0.005;
       document.getElementById('reste-label').textContent = reste > -0.005 ? 'Deniers qui restent' : 'Deniers placés en trop';
       const resteEl = document.getElementById('reste-a-placer');
